@@ -18,6 +18,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
             padding-bottom: 12px;
             margin-bottom: 18px;
             border-bottom: 1px solid rgba(239, 68, 68, 0.35);
@@ -29,6 +31,12 @@
             color: #fff;
         }
         .brand span { color: #ef4444; transition: color 0.4s; }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
         /* Status ON AIR */
         .status-pill {
@@ -54,6 +62,21 @@
         @keyframes pulse {
             0%, 100% { transform: scale(1); opacity: 1; }
             50% { transform: scale(1.25); opacity: 0.5; }
+        }
+
+        .toggle-btn {
+            background: #111827;
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .toggle-btn:hover {
+            border-color: #ef4444;
+            color: #fff;
         }
 
         /* Status OFF AIR */
@@ -177,9 +200,12 @@
     <div class="container">
         <div class="header">
             <div class="brand">PA PRODUCTIONS <span>TV</span></div>
-            <div class="status-pill" id="statusPill">
-                <span class="pulse-dot"></span>
-                <span id="statusText">OFF AIR</span>
+            <div class="controls">
+                <div class="status-pill" id="statusPill">
+                    <span class="pulse-dot"></span>
+                    <span id="statusText">OFF AIR</span>
+                </div>
+                <button class="toggle-btn" id="toggleStatusBtn" type="button">Comută ON/OFF</button>
             </div>
         </div>
 
@@ -209,12 +235,15 @@
     </div>
 
     <script>
+        let currentLiveState = false;
+
         function setStatus(isLive) {
+            currentLiveState = Boolean(isLive);
             const statusText = document.getElementById('statusText');
             const badgeText = document.getElementById('badgeText');
             const subtitleText = document.getElementById('subtitleText');
 
-            if (isLive) {
+            if (currentLiveState) {
                 document.body.classList.remove('is-off-air');
                 statusText.textContent = 'ON AIR';
                 badgeText.textContent = 'ÎN DIRECT • EMISIE LIVE';
@@ -227,21 +256,12 @@
             }
         }
 
-        // Pornește întotdeauna pe OFF AIR fără niciun buton sau control manual
-        setStatus(false);
-
-        // Ascultă eventuale mesaje trimise din iframe-ul player-ului
-        window.addEventListener('message', function (event) {
-            const payload = typeof event.data === 'string'
-                ? event.data.toLowerCase()
-                : JSON.stringify(event.data || '').toLowerCase();
-
-            if (payload.includes('offline') || payload.includes('stop') || payload.includes('pause')) {
-                setStatus(false);
-            } else if (payload.includes('online') || payload.includes('play') || payload.includes('live')) {
-                setStatus(true);
-            }
+        document.getElementById('toggleStatusBtn').addEventListener('click', function () {
+            setStatus(!currentLiveState);
         });
+
+        // Starea inițială este OFF AIR și nu rămâne niciodată blocată pe "Se verifică"
+        setStatus(false);
     </script>
 </body>
 </html>
