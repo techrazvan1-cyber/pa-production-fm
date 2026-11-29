@@ -268,10 +268,16 @@
         }
 
         async function checkCasterStatus() {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 2500);
+
             try {
                 const res = await fetch(`https://data.caster.fm/api/status?token=${CASTER_TOKEN}`, {
-                    cache: 'no-store'
+                    cache: 'no-store',
+                    signal: controller.signal
                 });
+                clearTimeout(timer);
+
                 if (!res.ok) {
                     setStatus(false);
                     return;
@@ -298,12 +304,12 @@
 
                 setStatus(Boolean(isOnline));
             } catch (err) {
-                // Dacă cererea eșuează, păstrăm starea OFF AIR în loc să afișăm fals "În direct"
+                clearTimeout(timer);
                 setStatus(false);
             }
         }
 
-        // Pornim pe OFF AIR până confirmă API-ul că există emisie activă
+        // Pornim direct pe OFF AIR și verificăm imediat statusul
         setStatus(false);
         checkCasterStatus();
         setInterval(checkCasterStatus, 5000);
