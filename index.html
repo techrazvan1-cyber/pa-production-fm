@@ -150,7 +150,6 @@
             margin-bottom: 18px;
         }
 
-        /* Banner mesaj OFF AIR */
         .off-air-banner {
             display: none;
             background: rgba(15, 23, 42, 0.9);
@@ -228,21 +227,25 @@
             }
         }
 
-        // Verifică automat dacă player-ul Caster.fm raportează Offline sau Online
         function checkCasterStatus() {
             const wrap = document.getElementById('playerWrap');
-            const text = (wrap.innerText || wrap.textContent || '').toLowerCase();
+            const allText = (wrap.innerText || wrap.textContent || '').toLowerCase();
 
-            if (text.includes('offline') || text.includes('off air') || text.includes('not broadcasting')) {
+            // Verifică mesajul exact de la Caster.fm sau alți termeni de offline
+            if (
+                allText.includes('broadcast is currently offline') ||
+                allText.includes('currently offline') ||
+                allText.includes('offline') ||
+                allText.includes('off air')
+            ) {
                 setStatus(false);
             } else if (wrap.querySelector('iframe')) {
                 setStatus(true);
             }
         }
 
-        // Rulează verificarea după ce se încarcă widget-ul și periodic la fiecare 5 secunde
-        setTimeout(checkCasterStatus, 2500);
-        setInterval(checkCasterStatus, 5000);
+        setTimeout(checkCasterStatus, 2000);
+        setInterval(checkCasterStatus, 4000);
     </script>
 </body>
 </html>
