@@ -246,6 +246,67 @@
 
         setTimeout(checkCasterStatus, 2000);
         setInterval(checkCasterStatus, 4000);
+<script>
+        const CASTER_TOKEN = '832f8ff9-5074-492f-8a65-742b4e4a05f2';
+
+        function setStatus(isLive) {
+            const statusText = document.getElementById('statusText');
+            const badgeText = document.getElementById('badgeText');
+            const subtitleText = document.getElementById('subtitleText');
+
+            if (isLive) {
+                document.body.classList.remove('is-off-air');
+                statusText.textContent = 'ON AIR';
+                badgeText.textContent = 'ÎN DIRECT • EMISIE LIVE';
+                subtitleText.textContent = 'Muzică non-stop, podcast-uri și emisiuni live. Apasă Play mai jos.';
+            } else {
+                document.body.classList.add('is-off-air');
+                statusText.textContent = 'OFF AIR';
+                badgeText.textContent = 'TRANSMISIE OPRITĂ • OFFLINE';
+                subtitleText.textContent = 'Momentan nu suntem în direct.';
+            }
+        }
+
+        async function checkCasterStatus() {
+            try {
+                const res = await fetch(`https://data.caster.fm/api/status?token=${CASTER_TOKEN}`, {
+                    cache: 'no-store'
+                });
+                if (!res.ok) {
+                    setStatus(false);
+                    return;
+                }
+
+                const data = await res.json();
+                const raw = JSON.stringify(data).toLowerCase();
+
+                const isOffline =
+                    data?.status === 'offline' ||
+                    data?.isLive === false ||
+                    data?.live === false ||
+                    raw.includes('currently offline') ||
+                    raw.includes('"offline"');
+
+                const isOnline =
+                    !isOffline && (
+                        data?.status === 'online' ||
+                        data?.isLive === true ||
+                        data?.live === true ||
+                        Boolean(data?.title) ||
+                        Boolean(data?.song)
+                    );
+
+                setStatus(Boolean(isOnline));
+            } catch (err) {
+                // Dacă cererea eșuează, păstrăm starea OFF AIR în loc să afișăm fals "În direct"
+                setStatus(false);
+            }
+        }
+
+        // Pornim pe OFF AIR până confirmă API-ul că există emisie activă
+        setStatus(false);
+        checkCasterStatus();
+        setInterval(checkCasterStatus, 5000);
     </script>
 </body>
 </html>
