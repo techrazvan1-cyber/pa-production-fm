@@ -18,6 +18,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
             padding-bottom: 12px;
             margin-bottom: 18px;
             border-bottom: 1px solid rgba(239, 68, 68, 0.35);
@@ -29,6 +31,12 @@
             color: #fff;
         }
         .brand span { color: #ef4444; transition: color 0.4s; }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
         /* Status ON AIR */
         .status-pill {
@@ -54,6 +62,21 @@
         @keyframes pulse {
             0%, 100% { transform: scale(1); opacity: 1; }
             50% { transform: scale(1.25); opacity: 0.5; }
+        }
+
+        .toggle-btn {
+            background: #111827;
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .toggle-btn:hover {
+            border-color: #ef4444;
+            color: #fff;
         }
 
         /* Status OFF AIR */
@@ -173,13 +196,16 @@
         }
     </style>
 </head>
-<body>
+<body class="is-off-air">
     <div class="container">
         <div class="header">
             <div class="brand">PA PRODUCTIONS <span>TV</span></div>
-            <div class="status-pill" id="statusPill">
-                <span class="pulse-dot"></span>
-                <span id="statusText">VERIFICARE...</span>
+            <div class="controls">
+                <div class="status-pill" id="statusPill">
+                    <span class="pulse-dot"></span>
+                    <span id="statusText">OFF AIR</span>
+                </div>
+                <button class="toggle-btn" id="toggleStatusBtn" type="button">Comută ON/OFF</button>
             </div>
         </div>
 
@@ -188,11 +214,11 @@
                 <div class="eq">
                     <span></span><span></span><span></span><span></span>
                 </div>
-                <span id="badgeText">SE VERIFICĂ EMISIA...</span>
+                <span id="badgeText">TRANSMISIE OPRITĂ • OFFLINE</span>
             </div>
 
             <h1>Ascultă <span>PA Radio</span> Online</h1>
-            <p class="subtitle" id="subtitleText">Muzică non-stop, podcast-uri și emisiuni live. Apasă Play mai jos.</p>
+            <p class="subtitle" id="subtitleText">Momentan nu suntem în direct.</p>
 
             <div class="off-air-banner" id="offAirBanner">
                 <strong>Emisia este momentan oprită (OFF AIR).</strong><br>
@@ -209,12 +235,15 @@
     </div>
 
     <script>
+        let currentLiveState = false;
+
         function setStatus(isLive) {
+            currentLiveState = Boolean(isLive);
             const statusText = document.getElementById('statusText');
             const badgeText = document.getElementById('badgeText');
             const subtitleText = document.getElementById('subtitleText');
 
-            if (isLive) {
+            if (currentLiveState) {
                 document.body.classList.remove('is-off-air');
                 statusText.textContent = 'ON AIR';
                 badgeText.textContent = 'ÎN DIRECT • EMISIE LIVE';
@@ -227,92 +256,12 @@
             }
         }
 
-        function checkCasterStatus() {
-            const wrap = document.getElementById('playerWrap');
-            const allText = (wrap.innerText || wrap.textContent || '').toLowerCase();
+        document.getElementById('toggleStatusBtn').addEventListener('click', function () {
+            setStatus(!currentLiveState);
+        });
 
-            // Verifică mesajul exact de la Caster.fm sau alți termeni de offline
-            if (
-                allText.includes('broadcast is currently offline') ||
-                allText.includes('currently offline') ||
-                allText.includes('offline') ||
-                allText.includes('off air')
-            ) {
-                setStatus(false);
-            } else if (wrap.querySelector('iframe')) {
-                setStatus(true);
-            }
-        }
-
-        setTimeout(checkCasterStatus, 2000);
-        setInterval(checkCasterStatus, 4000);
-<script>
-        const CASTER_TOKEN = '832f8ff9-5074-492f-8a65-742b4e4a05f2';
-
-        function setStatus(isLive) {
-            const statusText = document.getElementById('statusText');
-            const badgeText = document.getElementById('badgeText');
-            const subtitleText = document.getElementById('subtitleText');
-
-            if (isLive) {
-                document.body.classList.remove('is-off-air');
-                statusText.textContent = 'ON AIR';
-                badgeText.textContent = 'ÎN DIRECT • EMISIE LIVE';
-                subtitleText.textContent = 'Muzică non-stop, podcast-uri și emisiuni live. Apasă Play mai jos.';
-            } else {
-                document.body.classList.add('is-off-air');
-                statusText.textContent = 'OFF AIR';
-                badgeText.textContent = 'TRANSMISIE OPRITĂ • OFFLINE';
-                subtitleText.textContent = 'Momentan nu suntem în direct.';
-            }
-        }
-
-        async function checkCasterStatus() {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 2500);
-
-            try {
-                const res = await fetch(`https://data.caster.fm/api/status?token=${CASTER_TOKEN}`, {
-                    cache: 'no-store',
-                    signal: controller.signal
-                });
-                clearTimeout(timer);
-
-                if (!res.ok) {
-                    setStatus(false);
-                    return;
-                }
-
-                const data = await res.json();
-                const raw = JSON.stringify(data).toLowerCase();
-
-                const isOffline =
-                    data?.status === 'offline' ||
-                    data?.isLive === false ||
-                    data?.live === false ||
-                    raw.includes('currently offline') ||
-                    raw.includes('"offline"');
-
-                const isOnline =
-                    !isOffline && (
-                        data?.status === 'online' ||
-                        data?.isLive === true ||
-                        data?.live === true ||
-                        Boolean(data?.title) ||
-                        Boolean(data?.song)
-                    );
-
-                setStatus(Boolean(isOnline));
-            } catch (err) {
-                clearTimeout(timer);
-                setStatus(false);
-            }
-        }
-
-        // Pornim direct pe OFF AIR și verificăm imediat statusul
+        // Starea inițială este OFF AIR și nu rămâne niciodată blocată pe "Se verifică"
         setStatus(false);
-        checkCasterStatus();
-        setInterval(checkCasterStatus, 5000);
     </script>
 </body>
 </html>
