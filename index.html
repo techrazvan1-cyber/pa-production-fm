@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #05070d;
+            color: #e2e8f0;
+            padding: 16px;
+        }
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+            transition: border-color 0.4s;
+        }
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .brand span { color: #ef4444; transition: color 0.4s; }
+
+        /* Status ON AIR */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+            transition: all 0.4s ease;
+        }
+        .pulse-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #ef4444;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.5; }
+        }
+
+        /* Status OFF AIR */
+        body.is-off-air .header {
+            border-bottom-color: rgba(148, 163, 184, 0.25);
+        }
+        body.is-off-air .brand span {
+            color: #94a3b8;
+        }
+        body.is-off-air .status-pill {
+            background: rgba(100, 116, 139, 0.15);
+            border-color: rgba(148, 163, 184, 0.35);
+            color: #94a3b8;
+        }
+        body.is-off-air .pulse-dot {
+            background: #64748b;
+            animation: none;
+        }
+
+        .card {
+            background: #0d121e;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 14px;
+            padding: 24px 18px;
+            text-align: center;
+            animation: borderGlow 3.5s infinite alternate;
+            transition: all 0.4s ease;
+        }
+        @keyframes borderGlow {
+            0% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.12); }
+            100% { box-shadow: 0 0 26px rgba(239, 68, 68, 0.35); }
+        }
+        body.is-off-air .card {
+            border-color: rgba(148, 163, 184, 0.25);
+            animation: none;
+            box-shadow: none;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #f87171;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            transition: all 0.4s ease;
+        }
+        body.is-off-air .badge {
+            background: rgba(100, 116, 139, 0.15);
+            border-color: rgba(148, 163, 184, 0.3);
+            color: #94a3b8;
+        }
+
+        .eq {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 12px;
+        }
+        .eq span {
+            width: 3px;
+            background: #ef4444;
+            animation: eqBounce 0.75s infinite ease-in-out alternate;
+        }
+        .eq span:nth-child(2) { animation-delay: 0.2s; }
+        .eq span:nth-child(3) { animation-delay: 0.4s; }
+        .eq span:nth-child(4) { animation-delay: 0.1s; }
+        @keyframes eqBounce {
+            0% { height: 3px; }
+            100% { height: 12px; }
+        }
+        body.is-off-air .eq span {
+            background: #64748b;
+            animation: none;
+            height: 3px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+        h1 span { color: #ef4444; transition: color 0.4s; }
+        body.is-off-air h1 span { color: #94a3b8; }
+
+        p.subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        /* Banner mesaj OFF AIR */
+        .off-air-banner {
+            display: none;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px dashed rgba(148, 163, 184, 0.35);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+        body.is-off-air .off-air-banner {
+            display: block;
+        }
+
+        .player-wrap {
+            background: #070a12;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 14px;
+            min-height: 110px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="brand">PA PRODUCTIONS <span>TV</span></div>
+            <div class="status-pill" id="statusPill">
+                <span class="pulse-dot"></span>
+                <span id="statusText">VERIFICARE...</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge">
+                <div class="eq">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <span id="badgeText">SE VERIFICĂ EMISIA...</span>
+            </div>
+
+            <h1>Ascultă <span>PA Radio</span> Online</h1>
+            <p class="subtitle" id="subtitleText">Muzică non-stop, podcast-uri și emisiuni live. Apasă Play mai jos.</p>
+
+            <div class="off-air-banner" id="offAirBanner">
+                <strong>Emisia este momentan oprită (OFF AIR).</strong><br>
+                Revino mai târziu pentru următoarea transmisiune live pe PA PRODUCTIONS TV.
+            </div>
+
+            <div class="player-wrap" id="playerWrap">
+                <div class="cstrEmbed" data-type="newStreamPlayer" data-publicToken="832f8ff9-5074-492f-8a65-742b4e4a05f2" data-theme="dark" data-color="FF0000" data-channelId="" data-rendered="false">
+                    <a href="https://www.caster.fm">Shoutcast Hosting</a> <a href="https://www.caster.fm">Stream Hosting</a> <a href="https://www.caster.fm">Radio Server Hosting</a>
+                </div>
+                <script src="https://cdn.cloud.caster.fm/widgets/embed.js"></script>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setStatus(isLive) {
+            const statusText = document.getElementById('statusText');
+            const badgeText = document.getElementById('badgeText');
+            const subtitleText = document.getElementById('subtitleText');
+
+            if (isLive) {
+                document.body.classList.remove('is-off-air');
+                statusText.textContent = 'ON AIR';
+                badgeText.textContent = 'ÎN DIRECT • EMISIE LIVE';
+                subtitleText.textContent = 'Muzică non-stop, podcast-uri și emisiuni live. Apasă Play mai jos.';
+            } else {
+                document.body.classList.add('is-off-air');
+                statusText.textContent = 'OFF AIR';
+                badgeText.textContent = 'TRANSMISIE OPRITĂ • OFFLINE';
+                subtitleText.textContent = 'Momentan nu suntem în direct.';
+            }
+        }
+
+        // Verifică automat dacă player-ul Caster.fm raportează Offline sau Online
+        function checkCasterStatus() {
+            const wrap = document.getElementById('playerWrap');
+            const text = (wrap.innerText || wrap.textContent || '').toLowerCase();
+
+            if (text.includes('offline') || text.includes('off air') || text.includes('not broadcasting')) {
+                setStatus(false);
+            } else if (wrap.querySelector('iframe')) {
+                setStatus(true);
+            }
+        }
+
+        // Rulează verificarea după ce se încarcă widget-ul și periodic la fiecare 5 secunde
+        setTimeout(checkCasterStatus, 2500);
+        setInterval(checkCasterStatus, 5000);
+    </script>
+</body>
+</html>
