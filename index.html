@@ -321,6 +321,7 @@
 
     <script>
     const CASTER_TOKEN = '832f8ff9-5074-492f-8a65-742b4e4a05f2';
+    let manualOverride = null;
 
     function setStatus(isLive) {
         const statusText = document.getElementById('statusText');
@@ -340,41 +341,65 @@
         }
     }
 
+    function checkCasterPlayerState() {
+        if (manualOverride !== null) return;
+
+        const wrap = document.getElementById('playerWrap');
+        if (!wrap) return;
+
+        let text = (wrap.innerText || wrap.textContent || '').toLowerCase();
+
+        // Încercăm să citim și textul din interiorul iframe-ului, dacă browserul permite same-origin
+        const iframes = wrap.querySelectorAll('iframe');
+        iframes.forEach((frame) => {
+            try {
+                if (frame.contentDocument && frame.contentDocument.body) {
+                    text += ' ' + (frame.contentDocument.body.innerText || '').toLowerCase();
+                }
+            } catch (e) {
+                // Ignorăm eroarea cross-origin normală
+            }
+        });
+
+        const hasLiveTag = /\blive\b/.test(text);
+        const hasOfflineText = text.includes('offline') || text.includes('currently offline');
+
+        if (hasLiveTag && !hasOfflineText) {
+            setStatus(true);
+        } else if (hasOfflineText) {
+            setStatus(false);
+        }
+    }
+
+    // Callback JSONP opțional în caz că endpoint-ul răspunde
     window.handleCasterData = function (data) {
-        const raw = JSON.stringify(data || {}).toLowerCase();
-        const isOffline =
-            data?.status === 'offline' ||
-            data?.isLive === false ||
-            data?.live === false ||
-            raw.includes('currently offline') ||
-            raw.includes('"offline"');
-
-        const hasActiveStream =
-            !isOffline && (
-                data?.status === 'online' ||
-                data?.isLive === true ||
-                data?.live === true ||
-                Boolean(data?.title) ||
-                Boolean(data?.song) ||
-                Boolean(data?.nowPlaying)
-            );
-
-        setStatus(Boolean(hasActiveStream));
+        if (manualOverride !== null || !data) return;
+        const raw = JSON.stringify(data).toLowerCase();
+        if (raw.includes('offline') || data.isLive === false || data.live === false) {
+            setStatus(false);
+        } else if (data.isLive === true || data.live === true || data.status === 'online' || data.title) {
+            setStatus(true);
+        }
     };
 
     function pollCasterStatus() {
+        checkCasterPlayerState();
+
         const oldScript = document.getElementById('casterJsonpScript');
         if (oldScript) oldScript.remove();
 
         const script = document.createElement('script');
         script.id = 'casterJsonpScript';
         script.src = `https://data.caster.fm/api/status?token=${CASTER_TOKEN}&callback=handleCasterData&_=${Date.now()}`;
+        script.onerror = function () {};
         document.body.appendChild(script);
     }
 
     setStatus(false);
+    setTimeout(checkCasterPlayerState, 1500);
+    setTimeout(checkCasterPlayerState, 3500);
     pollCasterStatus();
-    setInterval(pollCasterStatus, 5000);
+    setInterval(pollCasterStatus, 4000);
 
     window.addEventListener('message', function (event) {
         const payload = typeof event.data === 'string'
@@ -382,8 +407,10 @@
             : JSON.stringify(event.data || '').toLowerCase();
 
         if (payload.includes('offline') || payload.includes('stop') || payload.includes('pause')) {
+            manualOverride = null;
             setStatus(false);
         } else if (payload.includes('online') || payload.includes('play') || payload.includes('live')) {
+            manualOverride = null;
             setStatus(true);
         }
     });
