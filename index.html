@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PA FM</title>
+    <link rel="icon" type="image/png" href="logo.png">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -16,7 +17,7 @@
             overflow-x: hidden;
         }
 
-        /* Fundal Aero cu orburi luminoase, reflexii și luciu de sticlă */
+        /* Fundal Aero */
         .aero-bg {
             position: fixed;
             inset: 0;
@@ -30,7 +31,6 @@
                 linear-gradient(160deg, #070b16 0%, #05070d 55%, #090d1a 100%);
             transition: background 0.5s ease;
         }
-
         .aero-orb {
             position: absolute;
             border-radius: 50%;
@@ -39,7 +39,6 @@
             animation: aeroFloat 12s ease-in-out infinite alternate;
             transition: background 0.5s ease, opacity 0.5s ease;
         }
-
         .aero-orb.orb-1 {
             width: 340px;
             height: 340px;
@@ -47,7 +46,6 @@
             left: -60px;
             background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.45), rgba(239, 68, 68, 0.45) 55%, transparent 75%);
         }
-
         .aero-orb.orb-2 {
             width: 380px;
             height: 380px;
@@ -56,7 +54,6 @@
             animation-delay: -4s;
             background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.35), rgba(14, 165, 233, 0.32) 55%, transparent 75%);
         }
-
         .aero-orb.orb-3 {
             width: 240px;
             height: 240px;
@@ -65,8 +62,6 @@
             animation-delay: -8s;
             background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), rgba(244, 63, 94, 0.25) 60%, transparent 75%);
         }
-
-        /* Luciu curbat tipic Aero peste fundal */
         .aero-gloss {
             position: absolute;
             top: -25%;
@@ -77,7 +72,6 @@
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 60%, transparent 100%);
             transform: rotate(-7deg);
         }
-
         @keyframes aeroFloat {
             0% { transform: translate(0, 0) scale(1); }
             100% { transform: translate(28px, -22px) scale(1.08); }
@@ -112,11 +106,20 @@
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            flex-wrap: wrap;
             padding-bottom: 12px;
             margin-bottom: 18px;
             border-bottom: 1px solid rgba(239, 68, 68, 0.35);
             transition: border-color 0.4s;
+        }
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-logo {
+            height: 44px;
+            width: auto;
+            object-fit: contain;
         }
         .brand {
             font-size: 22px;
@@ -125,12 +128,6 @@
             letter-spacing: 0.5px;
         }
         .brand span { color: #ef4444; transition: color 0.4s; }
-
-        .controls {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
 
         /* Status ON AIR */
         .status-pill {
@@ -159,22 +156,6 @@
             50% { transform: scale(1.25); opacity: 0.5; }
         }
 
-        .toggle-btn {
-            background: rgba(17, 24, 39, 0.75);
-            color: #cbd5e1;
-            border: 1px solid rgba(148, 163, 184, 0.35);
-            border-radius: 999px;
-            padding: 5px 11px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-            backdrop-filter: blur(8px);
-        }
-        .toggle-btn:hover {
-            border-color: #ef4444;
-            color: #fff;
-        }
-
         /* Status OFF AIR */
         body.is-off-air .header {
             border-bottom-color: rgba(148, 163, 184, 0.25);
@@ -184,4 +165,192 @@
         }
         body.is-off-air .status-pill {
             background: rgba(100, 116, 139, 0.15);
-            border-color: rgba(148,
+            border-color: rgba(148, 163, 184, 0.35);
+            color: #94a3b8;
+        }
+        body.is-off-air .pulse-dot {
+            background: #64748b;
+            animation: none;
+        }
+
+        .card {
+            background: rgba(13, 18, 30, 0.76);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 14px;
+            padding: 24px 18px;
+            text-align: center;
+            animation: borderGlow 3.5s infinite alternate;
+            transition: all 0.4s ease;
+        }
+        @keyframes borderGlow {
+            0% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.12); }
+            100% { box-shadow: 0 0 26px rgba(239, 68, 68, 0.35); }
+        }
+        body.is-off-air .card {
+            border-color: rgba(148, 163, 184, 0.25);
+            animation: none;
+            box-shadow: none;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #f87171;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            transition: all 0.4s ease;
+        }
+        body.is-off-air .badge {
+            background: rgba(100, 116, 139, 0.15);
+            border-color: rgba(148, 163, 184, 0.3);
+            color: #94a3b8;
+        }
+
+        .eq {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 12px;
+        }
+        .eq span {
+            width: 3px;
+            background: #ef4444;
+            animation: eqBounce 0.75s infinite ease-in-out alternate;
+        }
+        .eq span:nth-child(2) { animation-delay: 0.2s; }
+        .eq span:nth-child(3) { animation-delay: 0.4s; }
+        .eq span:nth-child(4) { animation-delay: 0.1s; }
+        @keyframes eqBounce {
+            0% { height: 3px; }
+            100% { height: 12px; }
+        }
+        body.is-off-air .eq span {
+            background: #64748b;
+            animation: none;
+            height: 3px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+        h1 span { color: #ef4444; transition: color 0.4s; }
+        body.is-off-air h1 span { color: #94a3b8; }
+
+        p.subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .off-air-banner {
+            display: none;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px dashed rgba(148, 163, 184, 0.35);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+        body.is-off-air .off-air-banner {
+            display: block;
+        }
+
+        .player-wrap {
+            background: rgba(7, 10, 18, 0.82);
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 14px;
+            min-height: 110px;
+        }
+    </style>
+</head>
+<body class="is-off-air">
+    <div class="aero-bg" aria-hidden="true">
+        <div class="aero-orb orb-1"></div>
+        <div class="aero-orb orb-2"></div>
+        <div class="aero-orb orb-3"></div>
+        <div class="aero-gloss"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo-wrap">
+                <img src="logo.png" alt="PA FM" class="brand-logo" onerror="this.style.display='none'">
+                <div class="brand">PA <span>FM</span></div>
+            </div>
+            <div class="status-pill" id="statusPill">
+                <span class="pulse-dot"></span>
+                <span id="statusText">OFF AIR</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="badge">
+                <div class="eq">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <span id="badgeText">TRANSMISIE OPRITĂ • OFFLINE</span>
+            </div>
+
+            <h1>Ascultă <span>PA FM</span> Online</h1>
+            <p class="subtitle" id="subtitleText">Momentan nu suntem în direct.</p>
+
+            <div class="off-air-banner" id="offAirBanner">
+                <strong>Emisia este momentan oprită (OFF AIR).</strong><br>
+                Revino mai târziu pentru următoarea transmisiune live pe PA FM.
+            </div>
+
+            <div class="player-wrap" id="playerWrap">
+                <div class="cstrEmbed" data-type="newStreamPlayer" data-publicToken="832f8ff9-5074-492f-8a65-742b4e4a05f2" data-theme="dark" data-color="FF0000" data-channelId="" data-rendered="false">
+                    <a href="https://www.caster.fm">Shoutcast Hosting</a> <a href="https://www.caster.fm">Stream Hosting</a> <a href="https://www.caster.fm">Radio Server Hosting</a>
+                </div>
+                <script src="https://cdn.cloud.caster.fm/widgets/embed.js"></script>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setStatus(isLive) {
+            const statusText = document.getElementById('statusText');
+            const badgeText = document.getElementById('badgeText');
+            const subtitleText = document.getElementById('subtitleText');
+
+            if (isLive) {
+                document.body.classList.remove('is-off-air');
+                statusText.textContent = 'ON AIR';
+                badgeText.textContent = 'ÎN DIRECT • EMISIE LIVE';
+                subtitleText.textContent = 'Muzică non-stop, podcast-uri și emisiuni live. Apasă Play mai jos.';
+            } else {
+                document.body.classList.add('is-off-air');
+                statusText.textContent = 'OFF AIR';
+                badgeText.textContent = 'TRANSMISIE OPRITĂ • OFFLINE';
+                subtitleText.textContent = 'Momentan nu suntem în direct.';
+            }
+        }
+
+        setStatus(false);
+
+        window.addEventListener('message', function (event) {
+            const payload = typeof event.data === 'string'
+                ? event.data.toLowerCase()
+                : JSON.stringify(event.data || '').toLowerCase();
+
+            if (payload.includes('offline') || payload.includes('stop') || payload.includes('pause')) {
+                setStatus(false);
+            } else if (payload.includes('online') || payload.includes('play') || payload.includes('live')) {
+                setStatus(true);
+            }
+        });
+    </script>
+</body>
+</html>
